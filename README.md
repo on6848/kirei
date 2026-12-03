@@ -15,7 +15,8 @@ kirei は、AI に日本語の技術文書・研究資料を書かせるとき�
 | --- | --- |
 | `skills/writing-ja/SKILL.md`、`skills/visual-ja/SKILL.md` | 規則の正本。SKILL.md 形式に対応した AI エージェントがそのまま読み込む |
 | `dist/kirei-full.md` | 2つの規則を1ファイルにまとめた全文版（約1万文字）。`python3 scripts/build.py` で正本から生成する |
-| `prompts/kirei-short.md` | 要点のみの短縮版（約700文字）。文字数の上限が小さい入力欄に使う |
+| `skills/visual-ja/methods.md` | 基本的な可視化手法の一覧（タスク別の第一候補・チャネル・注意点）。visual-ja の規則4から参照する |
+| `prompts/kirei-short.md` | 要点のみの短縮版（約750文字）。文字数の上限が小さい入力欄に使う |
 
 ## 導入方法
 

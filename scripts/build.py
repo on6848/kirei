@@ -35,6 +35,10 @@ def build() -> str:
         # 見出しを1段下げ、1ファイルの中で章として並べる
         body = re.sub(r"^(#+) ", lambda m: "#" + m.group(1) + " ", body, flags=re.M)
         parts.append(body.rstrip() + "\n\n")
+        extra = ROOT / "skills" / name / "methods.md"
+        if extra.exists():  # 規則本体から参照する付録（可視化手法の一覧）も全文版に含める
+            ext = re.sub(r"^(#+) ", lambda m: "#" + m.group(1) + " ", extra.read_text(encoding="utf-8"), flags=re.M)
+            parts.append(ext.rstrip() + "\n\n")
     return "".join(parts).rstrip() + "\n"
 
 
@@ -42,7 +46,7 @@ def main() -> int:
     text = build()
     # 生成物の自己点検：front matter が残っていない、両方の規則が含まれている
     assert not text.startswith("---"), "front matter が残っている"
-    assert "## 文章の書き方" in text and "## 資料の図と可視化の規則" in text, "規則が欠けている"
+    assert "## 文章の書き方" in text and "## 資料の図と可視化の規則" in text and "## 基本的な可視化手法の一覧" in text, "規則が欠けている"
     if "--check" in sys.argv:
         ok = OUT.exists() and OUT.read_text(encoding="utf-8") == text
         print("dist は最新" if ok else "dist が古い：python3 scripts/build.py を実行する")
