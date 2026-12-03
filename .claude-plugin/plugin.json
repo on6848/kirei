@@ -1,5 +1,5 @@
 {
-  "name": "ja-doc-rules",
+  "name": "kirei",
   "description": "日本語の技術文書・研究資料を書くための文章の規則（writing-ja）と、図と可視化の規則（visual-ja）",
   "version": "0.1.0",
   "author": { "name": "on6848" },

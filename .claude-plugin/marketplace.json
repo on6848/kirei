@@ -1,9 +1,9 @@
 {
-  "name": "ja-doc-rules",
+  "name": "kirei",
   "owner": { "name": "on6848" },
   "plugins": [
     {
-      "name": "ja-doc-rules",
+      "name": "kirei",
       "source": "./",
       "description": "日本語の技術文書・研究資料を書くための文章の規則と、図と可視化の規則"
     }
