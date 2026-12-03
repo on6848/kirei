@@ -1,21 +1,23 @@
 # kirei
 
-kirei は、AI に日本語の技術文書・研究資料を書かせるときの規則集である。規則は以下の2つから構成されている。
+kirei は、AI に日本語の技術文書・研究資料を書かせるときの規則集である。規則は以下の3つから構成されている。
 
 | 規則 | 内容 |
 | --- | --- |
 | writing-ja（文章の規則） | 比喩を使わず、主語と対象を明示し、専門用語で言い切る。書き言葉への統一、課題 → 原因 → 対策の順序、数値の母数と出典、比較の前提、式・指標の定義・役割・妥当性などを定める |
+| master-schedule（マスタースケジュール） | 研究・プロジェクトの月単位のガントチャートを、締切からの逆算、作業の種類ごとのレーン、マイルストーン、完了・進行中・予定の状態で作る手順と表示の規則。描画用の `template.html` を含む |
 | visual-ja（図と可視化の規則） | アイコンと図の使い方、知覚のまとまりの法則（近接・共通領域）に基づく塊の境界の示し方、Munzner の視覚チャネルの有効性に基づく可視化手法の選び方、IEEE 形式の出典と図表番号などを定める |
 
 ## ファイル構成
 
-規則の正本は `skills/*/SKILL.md` の2ファイルのみである。ほかの形式は、正本から生成するか、正本を要約したものである。
+規則の正本は `skills/*/SKILL.md` の3ファイルのみである。ほかの形式は、正本から生成するか、正本を要約したものである。
 
 | ファイル | 用途 |
 | --- | --- |
-| `skills/writing-ja/SKILL.md`、`skills/visual-ja/SKILL.md` | 規則の正本。SKILL.md 形式に対応した AI エージェントがそのまま読み込む |
-| `dist/kirei-full.md` | 2つの規則を1ファイルにまとめた全文版（約1万文字）。`python3 scripts/build.py` で正本から生成する |
+| `skills/writing-ja/SKILL.md`、`skills/visual-ja/SKILL.md`、`skills/master-schedule/SKILL.md` | 規則の正本。SKILL.md 形式に対応した AI エージェントがそのまま読み込む |
+| `dist/kirei-full.md` | 3つの規則を1ファイルにまとめた全文版（約2万文字）。`python3 scripts/build.py` で正本から生成する |
 | `skills/visual-ja/methods.md` | 基本的な可視化手法の一覧（タスク別の第一候補・チャネル・注意点）。visual-ja の規則4から参照する |
+| `skills/master-schedule/template.html` | マスタースケジュールの描画テンプレート。複製して PLAN のみを書き換える |
 | `prompts/kirei-short.md` | 要点のみの短縮版（約750文字）。文字数の上限が小さい入力欄に使う |
 
 ## 導入方法
@@ -23,8 +25,8 @@ kirei は、AI に日本語の技術文書・研究資料を書かせるとき�
 | AI・ツール | 導入方法 |
 | --- | --- |
 | Claude Code | `/plugin marketplace add on6848/kirei` の後に `/plugin install kirei@kirei` を実行する |
-| OpenAI Codex CLI | `skills/` の2つのフォルダを `~/.codex/skills/` に複製する |
-| SKILL.md 形式に対応したその他のエージェント | 各ツールのスキル用フォルダに、`skills/` の2つのフォルダを複製する |
+| OpenAI Codex CLI | `skills/` の3つのフォルダを `~/.codex/skills/` に複製する |
+| SKILL.md 形式に対応したその他のエージェント | 各ツールのスキル用フォルダに、`skills/` の3つのフォルダを複製する |
 | Cursor | `dist/kirei-full.md` を、プロジェクトの `.cursor/rules/kirei.mdc` として保存する |
 | GitHub Copilot | `dist/kirei-full.md` の内容を、プロジェクトの `.github/copilot-instructions.md` に追記する |
 | AGENTS.md を読むエージェント（Codex、Gemini CLI など） | `dist/kirei-full.md` の内容を、プロジェクトの `AGENTS.md`（Gemini CLI では `GEMINI.md` も可）に追記する |

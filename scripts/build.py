@@ -13,12 +13,12 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ORDER = ["writing-ja", "visual-ja"]
+ORDER = ["writing-ja", "visual-ja", "master-schedule"]
 OUT = ROOT / "dist" / "kirei-full.md"
 
 HEADER = """# kirei：日本語の技術文書・研究資料の作成規則
 
-この文書は、AI が日本語の文章と資料を作るときに従う規則である。文章・ドキュメント・スライド・HTML ページ・レポートを作る前に読み、すべての規則に従う。規則は「文章の規則」と「図と可視化の規則」から構成されている。
+この文書は、AI が日本語の文章と資料を作るときに従う規則である。文章・ドキュメント・スライド・HTML ページ・レポートを作る前に読み、すべての規則に従う。規則は「文章の規則」「図と可視化の規則」「マスタースケジュールの作り方」から構成されている。
 
 """
 
@@ -46,7 +46,7 @@ def main() -> int:
     text = build()
     # 生成物の自己点検：front matter が残っていない、両方の規則が含まれている
     assert not text.startswith("---"), "front matter が残っている"
-    assert "## 文章の書き方" in text and "## 資料の図と可視化の規則" in text and "## 基本的な可視化手法の一覧" in text, "規則が欠けている"
+    assert "## 文章の書き方" in text and "## 資料の図と可視化の規則" in text and "## 基本的な可視化手法の一覧" in text and "## マスタースケジュールの作り方" in text, "規則が欠けている"
     if "--check" in sys.argv:
         ok = OUT.exists() and OUT.read_text(encoding="utf-8") == text
         print("dist は最新" if ok else "dist が古い：python3 scripts/build.py を実行する")

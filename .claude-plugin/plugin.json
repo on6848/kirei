@@ -1,7 +1,9 @@
 {
   "name": "kirei",
-  "description": "日本語の技術文書・研究資料を書くための文章の規則（writing-ja）と、図と可視化の規則（visual-ja）",
-  "version": "0.1.0",
-  "author": { "name": "on6848" },
+  "description": "日本語の技術文書・研究資料を書くための文章の規則（writing-ja）、図と可視化の規則（visual-ja）、マスタースケジュールの作り方（master-schedule）",
+  "version": "0.2.0",
+  "author": {
+    "name": "on6848"
+  },
   "license": "MIT"
 }

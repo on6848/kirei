@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>マスタースケジュール</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1F2328;--sub:#4A515A;--rule:#C9CED4;--navy:#1F4E79;--plan:#5B87C5;--done:#9AA3AD;--acc:#C8641E;--head:#D5DAE0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+table{font-size:inherit;border-collapse:collapse}
+a{color:var(--navy)}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.rule{width:120px;height:6px;background:var(--navy);margin-bottom:18px}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px}
+h2{font-size:24px;line-height:1.3;margin:0 0 14px;padding-bottom:8px;border-bottom:2px solid var(--navy)}
+.lead{font-size:18px;margin:0;max-width:62em}
+.lead b{color:var(--navy)}
+.meta{color:var(--sub);font-size:14px;margin:8px 0 0}
+.scroll{overflow-x:auto}
+.gantt{display:grid;grid-template-columns:116px minmax(0,1fr);min-width:1180px;margin-top:22px}
+.lab{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:17px;line-height:1.35;border:1px solid var(--ink);margin:6px 10px 6px 0;padding:6px}
+.track{position:relative;border-bottom:1px solid var(--sub)}
+.hd{position:relative;height:72px}
+.hd div{position:absolute;display:flex;align-items:center;justify-content:center;background:var(--head);border:1px solid #9AA3AD;font-size:15px}
+.grid{position:absolute;top:0;bottom:0;border-left:1px dashed var(--rule)}
+.bar{position:absolute;height:40px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:13.5px;font-weight:500;line-height:1.2;padding:0 16px 0 14px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);overflow:hidden}
+.bar.short{font-size:12px;padding:0 13px 0 5px}
+.bar.todo{background:var(--plan)}
+.bar.doing{background:var(--navy);box-shadow:inset 0 -5px 0 var(--acc)}
+.bar.done{background:var(--done)}
+.ms{position:absolute;display:flex;gap:6px;align-items:flex-start;font-size:13.5px;line-height:1.3;white-space:nowrap}
+.ms b{font-size:26px;line-height:1;color:var(--ink)}
+.ms.done b{color:var(--done)}
+.ms small{display:block;color:var(--sub);font-size:13px}
+.today{position:absolute;top:0;bottom:0;border-left:2px solid var(--acc);pointer-events:none;z-index:2}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--sub);margin-top:10px}
+.key i{display:inline-block;width:26px;height:14px;vertical-align:-2px;margin-right:6px;clip-path:polygon(0 0,75% 0,100% 50%,75% 100%,0 100%)}
+.note{color:var(--sub);font-size:14px;margin:10px 0 0}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="rule"></div>
+  <h1>マスタースケジュール</h1>
+  <p class="lead" id="lead"></p>
+  <p class="meta" id="meta"></p>
+  <p class="note" id="assume"></p>
+  <div class="key"><span><i style="background:var(--done)"></i>完了</span><span><i style="background:var(--navy)"></i>進行中</span><span><i style="background:var(--plan)"></i>予定</span><span><b style="color:var(--ink)">★</b> マイルストーン</span><span><i style="background:var(--acc);width:3px;clip-path:none"></i>今日</span></div>
+  <div class="scroll"><div class="gantt" id="gantt"></div></div>
+</div></section>
+<section class="band"><div class="wrap cols">
+  <div><h2>次にやること</h2><ol id="next"></ol></div>
+  <div><h2>更新履歴</h2><ul class="log" id="log"></ul></div>
+</div></section>
+<script>
+// ===== 更新するのはここ（PLAN）のみ。描画のコードは変更しない =====
+const PLAN = {
+  updated: "2026-12-03",
+  phase: "準備段階：先行研究の調査を終え、予備実験の準備に進む",
+  assumption: "前提：修了は2028年3月、修士論文の提出は2028年1月末（目安）。学会の締切は未確認。",
+  start: "2026-12", end: "2028-03",
+  lanes: [
+    { name: "マイル\nストーン", ms: true },
+    { name: "調査・\n準備", rows: 2, bars: [
+      { r: 0, s: "2026-12", e: "2026-12", t: "先行研究の調査", st: "done" },
+      { r: 1, s: "2026-12", e: "2027-01", t: "研究計画", st: "doing" } ] },
+    { name: "実験", rows: 2, bars: [
+      { r: 0, s: "2027-01", e: "2027-02", t: "予備実験", st: "todo" },
+      { r: 1, s: "2027-03", e: "2027-06", t: "本実験", st: "todo" } ] },
+    { name: "発表・\n執筆", rows: 2, bars: [
+      { r: 0, s: "2027-07", e: "2027-09", t: "国際会議論文", st: "todo" },
+      { r: 1, s: "2027-11", e: "2028-01", t: "修士論文の執筆", st: "todo" } ] },
+    { name: "その他", rows: 1, bars: [
+      { r: 0, s: "2027-03", e: "2027-06", t: "就職活動（目安）", st: "todo", soft: true } ] }
+  ],
+  milestones: [
+    { d: "2027-02-28", t: "予備実験の結果", r: 0 },
+    { d: "2027-09-20", t: "国際会議 投稿（目安）", r: 1 },
+    { d: "2028-01-31", t: "修論 提出（目安）", r: 0 }
+  ],
+  next: ["研究計画を指導教員と確定する", "予備実験の刺激データを作る"],
+  log: [["2026-12-03", "マスタースケジュールを作成"]]
+};
+// ===== ここまで =====
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const ym = s => { const [y, m] = s.split("-").map(Number); return y * 12 + m - 1; };
+const M0 = ym(PLAN.start), N = ym(PLAN.end) - M0 + 1;
+const pct = v => (v / N * 100).toFixed(3) + "%";
+const ST = { done: "完了", doing: "進行中", todo: "予定" };
+
+const bars = PLAN.lanes.flatMap(l => l.bars || []).filter(b => !b.soft);
+const done = bars.filter(b => b.st === "done").length;
+$("lead").textContent = PLAN.phase;
+$("meta").textContent = "最終更新 " + PLAN.updated + "　｜　作業 " + done + " / " + bars.length + " 完了";
+$("assume").textContent = PLAN.assumption;
+
+// header: years, then quarters/months
+let hd = "";
+for (let i = 0, y = null, from = 0; i <= N; i++) {
+  const yy = i < N ? Math.floor((M0 + i) / 12) : null;
+  if (yy !== y) { if (y !== null) hd += `<div style="left:${pct(from)};width:calc(${pct(i - from)} - 4px);top:0;height:32px">${y}年</div>`; y = yy; from = i; }
+}
+for (let i = 0; i < N; i++) hd += `<div style="left:${pct(i)};width:calc(${pct(1)} - 4px);top:38px;height:30px">${(M0 + i) % 12 + 1}月</div>`;
+const grid = Array.from({ length: N + 1 }, (_, i) => `<div class="grid" style="left:${pct(i)}"></div>`).join("");
+const now = new Date(), tIdx = now.getFullYear() * 12 + now.getMonth() - M0 + (now.getDate() - 1) / 31;
+const today = tIdx >= 0 && tIdx <= N ? `<div class="today" style="left:${pct(tIdx)}"></div>` : "";
+const dateIdx = d => { const [y, m, dd] = d.split("-").map(Number); return y * 12 + m - 1 - M0 + (dd - 1) / 31; };
+
+let html = `<div></div><div class="hd">${hd}${today}</div>`;
+PLAN.lanes.forEach((l, li) => {
+  const lab = `<div class="lab">${esc(l.name).replace(/\n/g, "<br>")}</div>`;
+  let inner, h;
+  if (l.ms) {
+    h = 104;
+    inner = PLAN.milestones.map(m => `<div class="ms ${m.st || ""}" style="left:${pct(dateIdx(m.d))};top:${12 + m.r * 46}px;transform:translateX(-13px)"><b>★</b><span>${esc(m.t)}<small>${esc(m.d.slice(0, 7).replace("-", "/"))}</small></span></div>`).join("");
+  } else {
+    h = l.rows * 50 + 14;
+    inner = l.bars.map(b => {
+      const a = ym(b.s) - M0, w = ym(b.e) - ym(b.s) + 1;
+      return `<div class="bar ${b.st}${w === 1 ? " short" : ""}" title="${esc(b.t)}（${ST[b.st]}）" style="left:${pct(a)};width:calc(${pct(w)} - 3px);top:${10 + b.r * 50}px${b.soft ? ";opacity:.55" : ""}">${esc(b.t)}</div>`;
+    }).join("");
+  }
+  html += lab + `<div class="track" style="height:${h}px">${grid}${inner}${li === 0 ? "" : ""}${today}</div>`;
+});
+$("gantt").innerHTML = html;
+
+$("next").innerHTML = PLAN.next.map(t => `<li>${esc(t)}</li>`).join("");
+$("log").innerHTML = PLAN.log.map(([d, t]) => `<li><time>${esc(d)}</time><span>${esc(t)}</span></li>`).join("");
+</script>
+</body>
+</html>
