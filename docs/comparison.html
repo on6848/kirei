@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!-- README 用の比較図の正本。以下のコマンドで docs/comparison.png を生成する。
+     chromium-browser --headless=new --disable-gpu --force-device-scale-factor=2 \
+       --window-size=1440,930 --screenshot=docs/comparison.png file://$PWD/docs/comparison.html -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1440px; background: #FFFFFF; }
+  body {
+    font-family: "Noto Sans CJK JP", "Noto Sans JP", "IPAexGothic", sans-serif;
+    color: #1F2937;
+    padding: 44px 56px 36px;
+  }
+  h1 { font-size: 34px; font-weight: 700; margin-bottom: 30px; }
+  .compare { display: grid; grid-template-columns: 1fr 150px 1fr; align-items: start; }
+  .panel {
+    background: #F8F9FB;
+    border: 1px solid #E3E6EB;
+    border-radius: 8px;
+    padding: 24px 28px;
+  }
+  .panel-head {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 24px; font-weight: 700; margin-bottom: 14px;
+  }
+  .panel-head .sub { font-size: 20px; font-weight: 400; color: #4A515A; }
+  .panel p { font-size: 25px; line-height: 2.0; }
+  .arrow {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; padding: 290px 6px 0;
+  }
+  .arrow .label { font-size: 19px; font-weight: 700; color: #1F2937; text-align: center; line-height: 1.5; }
+  mark { padding: 1px 2px; border-radius: 3px; }
+  .bad  { background: #FAE6E3; border-bottom: 3px solid #C0392B; }
+  .good { background: #E2F2EF; border-bottom: 3px solid #0F7B6C; }
+  sup.n {
+    font-size: 17px; font-weight: 700; vertical-align: super; line-height: 1;
+    margin-right: 1px;
+  }
+  .bad sup.n, sup.badn { color: #C0392B; }
+  .good sup.n, sup.goodn { color: #0F7B6C; }
+  .notes { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 48px; }
+  .notes div { font-size: 21px; line-height: 1.7; color: #1F2937; }
+  .notes b { font-weight: 700; }
+  .notes .rule { color: #4A515A; }
+  .src { margin-top: 24px; font-size: 18px; color: #4A515A; }
+</style>
+</head>
+<body>
+  <h1>kirei 適用前後の文章の比較</h1>
+
+  <div class="compare">
+    <div class="panel">
+      <div class="panel-head">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="12" stroke="#C0392B" stroke-width="2.5"/>
+          <path d="M9.5 9.5 L18.5 18.5 M18.5 9.5 L9.5 18.5" stroke="#C0392B" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        適用前<span class="sub">（素の AI の出力）</span>
+      </div>
+      <p><mark class="bad"><sup class="n">①</sup>&#8288;作品ページの本文を</mark>4つの段で
+      LLM に読ませて、あらすじと<mark class="bad"><sup class="n">②</sup>&#8288;言葉</mark>を付けている。
+      あらすじが短くなる原因は<mark class="bad"><sup class="n">④</sup>&#8288;LLM ではなく</mark>指示の
+      「60〜300字で抜き出す」<mark class="bad"><sup class="n">③</sup>&#8288;にあり、</mark>言葉の検査には
+      <mark class="bad"><sup class="n">⑤</sup>&#8288;穴が3つ</mark>ある。</p>
+    </div>
+
+    <div class="arrow">
+      <svg width="96" height="40" viewBox="0 0 96 40" fill="none">
+        <path d="M4 20 H74" stroke="#1F2937" stroke-width="4" stroke-linecap="round"/>
+        <path d="M68 10 L86 20 L68 30 Z" fill="#1F2937"/>
+      </svg>
+      <div class="label">kirei の規則を<br>適用</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="12" stroke="#0F7B6C" stroke-width="2.5"/>
+          <path d="M8.5 14.5 L12.5 18.5 L19.5 10.5" stroke="#0F7B6C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        適用後<span class="sub">（kirei の規則に従った出力）</span>
+      </div>
+      <p><mark class="good"><sup class="n">①</sup>&#8288;シネメモでは</mark>、作品ページの文章を
+      LLM に読ませて、作品ごとにあらすじと<mark class="good"><sup class="n">②</sup>&#8288;タグ</mark>を付けている。
+      現在、あらすじが短くなるという<mark class="good"><sup class="n">③</sup>&#8288;課題が生じているが、原因は</mark>
+      <mark class="good"><sup class="n">④</sup>&#8288;LLM への指示に</mark>「60〜300字で抜き出す」と書かれている
+      <mark class="good"><sup class="n">③</sup>&#8288;ことにある</mark>。ほかにも、タグの検査には
+      <mark class="good"><sup class="n">⑤</sup>&#8288;不備が3点</mark>ある。</p>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div>① <b>主語の明示</b>：何のシステムの話かを文頭に書く<span class="rule">（規則1）</span></div>
+    <div>② <b>正式な用語</b>：その場の言い方「言葉」を「タグ」に統一する<span class="rule">（規則5）</span></div>
+    <div>③ <b>課題 → 原因の順序</b>：「課題が生じているが、原因は〜にある」と言い切る<span class="rule">（規則10）</span></div>
+    <div>④ <b>否定の前置きの削除</b>：「〜ではなく」を使わず、事実を直接書く<span class="rule">（規則19）</span></div>
+    <div>⑤ <b>比喩の排除</b>：「穴が3つ」を「不備が3点」という事実に置き換える<span class="rule">（規則4）</span></div>
+  </div>
+
+  <p class="src">※ 例文の題材は、架空の映画レビューサイト「シネメモ」（作品ページの文章から、あらすじとタグを LLM で作るサービスという設定）である。</p>
+</body>
+</html>
