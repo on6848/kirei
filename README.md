@@ -14,6 +14,18 @@ kirei を適用すると、同じ内容の文章でも、主語の明示、正�
 
 ![kirei 適用前後の文章の比較](docs/comparison.png)
 
+## 図の規則の適用前後の違い
+
+visual-ja を適用すると、同じ数値でも、可視化の手法、色の使い方、結論と母数の書き方が変わる。以下の図は、「シネメモ」のあらすじの文字数の集計を、適用前と適用後で比べたものである。
+
+![kirei 適用前後の図の比較](docs/visual.png)
+
+## マスタースケジュールの表示例
+
+master-schedule の描画テンプレート `template.html` を、初期のデータのまま表示した画面である。作業の種類ごとのレーン、マイルストーン、完了・進行中・予定の状態、今日の位置を1枚に表示する。
+
+![マスタースケジュールの表示例](docs/schedule.png)
+
 ## ファイル構成
 
 規則の正本は `skills/*/SKILL.md` の3ファイルのみである。ほかの形式は、正本から生成するか、正本を要約したものである。
@@ -21,11 +33,12 @@ kirei を適用すると、同じ内容の文章でも、主語の明示、正�
 | ファイル | 用途 |
 | --- | --- |
 | `skills/writing-ja/SKILL.md`、`skills/visual-ja/SKILL.md`、`skills/master-schedule/SKILL.md` | 規則の正本。SKILL.md 形式に対応した AI エージェントがそのまま読み込む |
-| `dist/kirei-full.md` | 3つの規則を1ファイルにまとめた全文版（約2万文字）。`python3 scripts/build.py` で正本から生成する |
+| `dist/kirei-full.md` | 3つの規則を1ファイルにまとめた全文版（約4万2千文字）。`python3 scripts/build.py` で正本から生成する |
 | `skills/visual-ja/methods.md` | 基本的な可視化手法の一覧（タスク別の第一候補・チャネル・注意点）。visual-ja の規則4から参照する |
 | `skills/master-schedule/template.html` | マスタースケジュールの描画テンプレート。複製して PLAN のみを書き換える |
-| `prompts/kirei-short.md` | 要点のみの短縮版（約750文字）。文字数の上限が小さい入力欄に使う |
-| `docs/comparison.png` | 適用前後の比較図。`docs/comparison.html` を正本とし、HTML 内に記載した Chromium のコマンドで描画する |
+| `prompts/kirei-short.md` | 要点のみの短縮版（約1,900文字）。文字数の上限が小さい入力欄に使う |
+| `docs/comparison.png`、`docs/visual.png` | 文章と図の適用前後の比較図。`docs/comparison.html` と `docs/visual.html` を正本とし、HTML 内に記載した Chromium のコマンドで描画する |
+| `docs/schedule.png` | マスタースケジュールの表示例。`skills/master-schedule/template.html` を Chromium で描画する |
 
 ## 導入方法
 

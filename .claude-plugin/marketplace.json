@@ -5,7 +5,7 @@
     {
       "name": "kirei",
       "source": "./",
-      "description": "日本語の技術文書・研究資料を書くための文章の規則と、図と可視化の規則"
+      "description": "日本語の技術文書・研究資料を書くための文章の規則（writing-ja）、図と可視化の規則（visual-ja）、マスタースケジュールの作り方（master-schedule）"
     }
   ]
 }
