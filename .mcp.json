@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "metro-figure": {
+      "command": "python3",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/metro-figure/metro_mcp.py"]
+    }
+  }
+}

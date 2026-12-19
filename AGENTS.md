@@ -7,3 +7,4 @@
 - 例文の題材は、架空の映画レビューサイト「シネメモ」に統一する。個人名・社内文書名・実在のサービス名・機密のデータを書かない。
 - README の比較図は `docs/comparison.html`（文章）と `docs/visual.html`（図）が正本である。変更したら、各 HTML の冒頭に記載した Chromium のコマンドで `docs/comparison.png`、`docs/visual.png` を描画し直す。`skills/master-schedule/template.html` を変更したら、`docs/schedule.png` も描画し直す。
 - 利用者の文法・表現の指摘から規則を加えるときは、指摘を一般化した規則案（適用の条件、書き方、悪い例と良い例）を先に利用者に示し、「こういうことか」と確認を得てから正本に加える。確認の前に正本を変更しない。
+- `mcp/metro-figure/` は生成物である。直接編集せず、作業用のフォルダで直してから `python3 scripts/sync_metro.py` で写す。このスクリプトは、公開してはいけない語の一覧（リポジトリの外、既定は `~/.config/kirei/banned.txt`）で写した中身を検索し、1 件でも見つかれば止まる。
