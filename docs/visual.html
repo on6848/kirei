@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- README 用の比較図（図の規則 visual-ja）の正本。以下のコマンドで docs/visual.png を生成する。
      chromium-browser --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
-       --window-size=1440,880 --screenshot=docs/visual.png file://$PWD/docs/visual.html
+       --window-size=1440,920 --screenshot=docs/visual.png file://$PWD/docs/visual.html
      数値は架空のサービス「シネメモ」の設定であり、実在のデータではない。 -->
 <html lang="ja">
 <head>
@@ -95,33 +95,45 @@
         <rect x="30" y="0" width="526" height="68" rx="6" fill="#FFFFFF" stroke="#1F4E79" stroke-width="2"/>
         <text x="44" y="28" font-size="20" font-weight="700" fill="#1F4E79">53% の作品で、あらすじの文字数が</text>
         <text x="44" y="56" font-size="20" font-weight="700" fill="#1F4E79">説明欄の文字数の半分未満</text>
-        <!-- ① 構成比を1本の帯（100%積み上げ棒）の長さで示す。53% = 265px、32% = 160px、15% = 75px -->
-        <text x="0" y="128" font-size="22" font-weight="700" fill="#0F7B6C">①</text>
-        <!-- ② 強調する区分のみ強調色、残りは灰色 -->
-        <rect x="30" y="120" width="265" height="80" fill="#1F4E79"/>
-        <rect x="295" y="120" width="160" height="80" fill="#AEB6BF"/>
-        <rect x="455" y="120" width="75" height="80" fill="#AEB6BF"/>
-        <line x1="295" y1="120" x2="295" y2="200" stroke="#FFFFFF" stroke-width="3"/>
-        <line x1="455" y1="120" x2="455" y2="200" stroke="#FFFFFF" stroke-width="3"/>
-        <text x="4" y="196" font-size="22" font-weight="700" fill="#0F7B6C">②</text>
-        <!-- ③ 区分名と値を帯の中に直接書く -->
+        <!-- 案A：帯グラフ（100% 積み上げ棒）。幅 500px = 100%。53% = 265px、32% = 160px、15% = 75px -->
+        <text x="0" y="98" font-size="22" font-weight="700" fill="#0F7B6C">①</text>
+        <text x="30" y="96" font-size="17" font-weight="700" fill="#1F2937">案A　帯グラフ</text>
+        <rect x="30" y="106" width="265" height="52" fill="#1F4E79"/>
+        <rect x="295" y="106" width="160" height="52" fill="#AEB6BF"/>
+        <rect x="455" y="106" width="75" height="52" fill="#AEB6BF"/>
+        <line x1="295" y1="106" x2="295" y2="158" stroke="#FFFFFF" stroke-width="3"/>
+        <line x1="455" y1="106" x2="455" y2="158" stroke="#FFFFFF" stroke-width="3"/>
         <g text-anchor="middle">
-          <text x="162.5" y="152" font-size="19" fill="#FFFFFF">半分未満</text>
-          <text x="162.5" y="184" font-size="24" font-weight="700" fill="#FFFFFF">53%</text>
-          <text x="375" y="152" font-size="19" fill="#1F2937">半分以上</text>
-          <text x="375" y="184" font-size="22" fill="#1F2937">32%</text>
-          <text x="492.5" y="152" font-size="19" fill="#1F2937">全文</text>
-          <text x="492.5" y="184" font-size="22" fill="#1F2937">15%</text>
-          <g font-size="17" fill="#4A515A">
-            <text x="162.5" y="226">790 作品</text>
-            <text x="375" y="226">480 作品</text>
-            <text x="492.5" y="226">220 作品</text>
-          </g>
+          <text x="162.5" y="127" font-size="15" fill="#FFFFFF">半分未満</text>
+          <text x="162.5" y="150" font-size="18" font-weight="700" fill="#FFFFFF">53%</text>
+          <text x="375" y="127" font-size="15" fill="#1F2937">半分以上</text>
+          <text x="375" y="150" font-size="17" fill="#1F2937">32%</text>
+          <text x="492.5" y="127" font-size="15" fill="#1F2937">全文</text>
+          <text x="492.5" y="150" font-size="17" fill="#1F2937">15%</text>
         </g>
-        <text x="540" y="168" font-size="22" font-weight="700" fill="#0F7B6C">③</text>
-        <!-- 帯全体が母数（100%）であることを示す括弧 -->
-        <path d="M30 246 V256 H530 V246" fill="none" stroke="#4A515A" stroke-width="1.5"/>
-        <text x="280" y="282" font-size="17" fill="#4A515A" text-anchor="middle">全体＝1,490 作品（100%）</text>
+        <text x="540" y="140" font-size="22" font-weight="700" fill="#0F7B6C">②③</text>
+        <!-- 案B：円グラフ。中心 (120,262)、半径 70。12時から時計回りに 53%・32%・15% -->
+        <text x="30" y="186" font-size="17" font-weight="700" fill="#1F2937">案B　円グラフ</text>
+        <path d="M120 262 L120 192 A70 70 0 1 1 106.9 330.8 Z" fill="#1F4E79" stroke="#FFFFFF" stroke-width="2"/>
+        <path d="M120 262 L106.9 330.8 A70 70 0 0 1 63.4 220.9 Z" fill="#AEB6BF" stroke="#FFFFFF" stroke-width="2"/>
+        <path d="M120 262 L63.4 220.9 A70 70 0 0 1 120 192 Z" fill="#AEB6BF" stroke="#FFFFFF" stroke-width="2"/>
+        <g text-anchor="middle">
+          <text x="160" y="262" font-size="13" fill="#FFFFFF">半分未満</text>
+          <text x="160" y="280" font-size="15" font-weight="700" fill="#FFFFFF">53%</text>
+          <text x="83" y="274" font-size="12" fill="#1F2937">半分以上</text>
+          <text x="83" y="290" font-size="13" fill="#1F2937">32%</text>
+          <text x="102" y="224" font-size="12" fill="#1F2937">全文</text>
+          <text x="102" y="239" font-size="13" fill="#1F2937">15%</text>
+        </g>
+        <!-- ⑥ 両案を示し、利用者に選んでもらう -->
+        <text x="226" y="214" font-size="22" font-weight="700" fill="#0F7B6C">⑥</text>
+        <rect x="256" y="196" width="300" height="122" rx="8" fill="#FFFFFF" stroke="#0F7B6C" stroke-width="2"/>
+        <g font-size="17" fill="#1F2937">
+          <text x="272" y="224" font-weight="700" fill="#0F7B6C">AI からの確認</text>
+          <text x="272" y="252">1つの全体の構成比のため、</text>
+          <text x="272" y="276">案A・案B のどちらも妥当です。</text>
+          <text x="272" y="300" font-weight="700">どちらの形にしますか。</text>
+        </g>
         <!-- ⑤ 母数と集計時期をキャプションに書く -->
         <text x="0" y="366" font-size="22" font-weight="700" fill="#0F7B6C">⑤</text>
         <text x="30" y="358" font-size="17" fill="#1F2937">図1　あらすじの文字数の区分ごとの作品の割合</text>
@@ -131,14 +143,15 @@
   </div>
 
   <div class="notes">
-    <div>① <b>数値を単独で置かない</b>：53% を、全体に占める帯の長さで示す<span class="rule">（規則4）</span></div>
+    <div>① <b>数値を単独で置かない</b>：53% を、全体に占める大きさで示す<span class="rule">（規則4）</span></div>
     <div>② <b>色は最小限</b>：強調する区分以外は灰色にする<span class="rule">（規則5）</span></div>
     <div>③ <b>凡例を作らない</b>：区分名と値を図形の中に直接書く<span class="rule">（規則6）</span></div>
     <div>④ <b>結論を図の上に書く</b>：結論の文を図の頭上の枠に書く<span class="rule">（規則6）</span></div>
     <div>⑤ <b>母数を書く</b>：キャプションに母数と集計時期を書く<span class="rule">（規則7）</span></div>
+    <div>⑥ <b>形は利用者が選ぶ</b>：両案とも妥当なら両案を示す<span class="rule">（手法の一覧）</span></div>
   </div>
 
-  <p class="src">※ 構成比（全体に占める割合）は、1本の帯（100%積み上げ棒）か円グラフで示す。棒を並べる棒グラフは、量の大小の比較に使う。</p>
+  <p class="src">※ 構成比（全体に占める割合）は、帯グラフ（100% 積み上げ棒）か円グラフで示す。棒を並べる棒グラフは、量の大小の比較に使う。</p>
   <p class="src" style="margin-top:6px">※ 数値は、架空の映画レビューサイト「シネメモ」の設定である。区分は、あらすじの文字数が説明欄の文字数に占める割合を表す。</p>
 </body>
 </html>
