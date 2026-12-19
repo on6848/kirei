@@ -8,7 +8,7 @@ kirei は、AI に日本語の技術文書・研究資料を書かせるとき�
 | master-schedule（マスタースケジュール） | 研究・プロジェクトの月単位のガントチャートを、締切からの逆算、作業の種類ごとのレーン、マイルストーン、完了・進行中・予定の状態で作る手順と表示の規則。描画用の `template.html` を含む |
 | visual-ja（図と可視化の規則） | アイコンと図の使い方、知覚のまとまりの法則（近接・共通領域）に基づく塊の境界の示し方、Munzner の視覚チャネルの有効性に基づく可視化手法の選び方、IEEE 形式の出典と図表番号などを定める |
 
-規則のほかに、図を作る MCP サーバー metro-figure を同梱している。metro-figure は、路線図風の図（手順の流れ・路線図・比較・概念図）と、自作のアイコン 638 種（717 名）を SVG で書き出す。
+規則のほかに、スライドのテンプレート（templates/slides）と、図を作る MCP サーバー metro-figure を同梱している。metro-figure は、路線図風の図（手順の流れ・路線図・比較・概念図）と、自作のアイコン 638 種（717 名）を SVG で書き出す。
 
 ## 適用前後の違い
 
@@ -27,6 +27,14 @@ visual-ja を適用すると、同じ数値でも、可視化の手法、色の�
 master-schedule の描画テンプレート `template.html` を、初期のデータのまま表示した画面である。作業の種類ごとのレーン、マイルストーン、完了・進行中・予定の状態、今日の位置を1枚に表示する。
 
 ![マスタースケジュールの表示例](docs/schedule.png)
+
+## スライドのテンプレート（templates/slides）
+
+1920×1080 のスライドを HTML で作るための見本と部品である。ページの型14種（表紙、目次、問いと答え、課題・原因・対策、比較、しきい値の色分け、手順、ガントチャートなど）と、配色13種を1つの見本にまとめている。見出しの章番号、見出し直下の結論の1文、記号で示す凡例など、visual-ja の規則に従って組んでいる。使い方は `templates/slides/README.md` にある。
+
+![スライドのテンプレートの見本（8ページ）](docs/slides.png)
+
+白地・黒の線・黄の強調で組む路線図風の見本（9ページ）は、`mcp/metro-figure/index.html` にある。図とアイコンは、次の MCP サーバー metro-figure と共通である。
 
 ## MCP サーバー metro-figure（路線図風の図とアイコン）
 
@@ -62,8 +70,10 @@ Claude Code 以外の MCP クライアントでは、`python3 mcp/metro-figure/m
 | `prompts/kirei-short.md` | 要点のみの短縮版（約2,100文字）。文字数の上限が小さい入力欄に使う |
 | `docs/comparison.png`、`docs/visual.png` | 文章と図の適用前後の比較図。`docs/comparison.html` と `docs/visual.html` を正本とし、HTML 内に記載した Chromium のコマンドで描画する |
 | `docs/schedule.png` | マスタースケジュールの表示例。`skills/master-schedule/template.html` を Chromium で描画する |
-| `mcp/metro-figure/`、`.mcp.json` | MCP サーバー metro-figure と、プラグインへの登録の設定。`python3 scripts/sync_metro.py` で作業用のフォルダから写す |
-| `docs/metro-concept.png`、`docs/metro-icons.png` | metro-figure の図の例とアイコンの一覧（一部） |
+| `templates/slides/` | スライドのテンプレート（ページの型14種・配色13種）。`python3 build.py` で見本の `index.html` を生成し、`python3 check.py` で各ページを画像にする |
+| `mcp/metro-figure/`、`.mcp.json` | 路線図風のスライドの見本、MCP サーバー metro-figure、プラグインへの登録の設定 |
+| `scripts/sync_templates.py` | `templates/slides/` と `mcp/metro-figure/` を作業用のフォルダから写し、公開してはいけない語を検索する |
+| `docs/slides.png`、`docs/metro-concept.png`、`docs/metro-icons.png` | スライドの見本、metro-figure の図の例とアイコンの一覧（一部） |
 
 ## 導入方法
 

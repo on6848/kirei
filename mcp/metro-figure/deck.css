@@ -1,0 +1,72 @@
+/* 路線図風のスライド（1920×1080）。色は6色と路線色のみ。 */
+:root { --ink:#161616; --sub:#5d5d5d; --rule:#dcdcdc; --yl:#ffd23f; --yll:#fff6cc; --gray:#efeeea; --paper:#ffffff }
+
+body { font-family:'Noto Serif JP', serif; color:var(--ink) }
+p, h1, h2, h3, ul, ol, figure, table { margin:0 }
+section { background:var(--paper); padding:104px 96px 112px; display:flex; flex-direction:column; gap:30px; counter-increment:page }
+section.cover { padding:112px 96px; gap:24px }
+
+/* 柱とページ番号 */
+.hd { position:absolute; left:96px; right:96px; top:44px; display:flex; justify-content:space-between;
+      font-family:'Noto Sans JP', sans-serif; font-weight:700; font-size:16px; color:var(--sub) }
+.pno { position:absolute; right:96px; bottom:48px; font-family:'Inter Tight', sans-serif; font-weight:700; font-size:22px; color:var(--sub) }
+.pno::after { content:counter(page) }
+
+/* 見出し */
+h1 { font-family:'Noto Sans JP', sans-serif; font-weight:900; font-size:62px; line-height:1.24; letter-spacing:-0.03em }
+h2 { font-family:'Noto Sans JP', sans-serif; font-weight:900; font-size:56px; line-height:1.28; letter-spacing:-0.03em }
+h3 { font-family:'Noto Sans JP', sans-serif; font-weight:700; font-size:32px; line-height:1.4; display:flex; align-items:center; gap:16px }
+.num { font-family:'Inter Tight', sans-serif; font-weight:700; font-size:26px; flex:none; width:46px; height:46px;
+       display:inline-flex; align-items:center; justify-content:center; background:var(--yl); border:2px solid var(--ink); border-radius:6px }
+
+/* 本文 */
+p, li { font-size:28px; line-height:1.85 }
+.sub { font-family:'Noto Sans JP', sans-serif; font-size:22px; line-height:1.6; color:var(--sub) }
+.pre { font-family:'Noto Sans JP', sans-serif; font-weight:700; font-size:22px; color:var(--sub); letter-spacing:0.04em }
+b { font-family:'Noto Sans JP', sans-serif; font-weight:700;
+    background-image:linear-gradient(transparent 60%, var(--yll) 60%) }
+.n { font-family:'Inter Tight', sans-serif; font-weight:700 }
+
+/* 箇条書き：1段目は黄の四角、2段目は白の丸 */
+ul.b { list-style:none; padding:0; display:flex; flex-direction:column; gap:14px }
+ul.b > li { position:relative; padding-left:34px }
+ul.b > li::before { content:''; position:absolute; left:0; top:0.76em; width:7px; height:7px;
+                    background:var(--yl); border:1.5px solid var(--ink); border-radius:2px }
+ul.s { list-style:none; padding:0; margin-top:10px; display:flex; flex-direction:column; gap:10px }
+ul.s > li { position:relative; padding-left:32px }
+ul.s > li::before { content:''; position:absolute; left:3px; top:0.78em; width:9px; height:9px;
+                    background:#fff; border:1.5px solid var(--ink); border-radius:50% }
+
+/* 試験のポイントの枠 */
+.point { width:80%; margin:0 auto; background:var(--gray); padding:24px 34px 26px;
+         border-top:2px solid var(--ink); border-bottom:1px solid var(--ink); display:flex; flex-direction:column; gap:12px }
+.point .ttl { font-family:'Noto Sans JP', sans-serif; font-weight:700; font-size:26px; display:flex; align-items:center; gap:12px }
+
+/* 発展の枠 */
+.adv { position:relative; border:2px solid var(--ink); border-radius:10px; padding:34px 34px 26px }
+.adv .tag { position:absolute; left:26px; top:-17px; background:var(--ink); color:#fff; border-radius:3px;
+            font-family:'Noto Sans JP', sans-serif; font-weight:700; font-size:20px; padding:5px 14px }
+
+/* 図・表の番号ラベルと説明 */
+.cap { display:flex; align-items:baseline; gap:14px; font-family:'Noto Sans JP', sans-serif; font-size:22px; line-height:1.5 }
+.lbl { flex:none; background:var(--ink); color:#fff; border-radius:3px; padding:4px 12px;
+       font-family:'Inter Tight', 'Noto Sans JP', sans-serif; font-weight:700; font-size:20px }
+figure { display:flex; flex-direction:column; align-items:center; gap:16px }
+figure svg { display:block; width:90%; height:auto }
+section.cover figure svg { width:100% }
+figure .cap { align-self:flex-start; width:90% }
+
+/* 表：縦罫なし、上下2px、行間1px */
+table { width:100%; border-collapse:collapse; font-family:'Noto Sans JP', sans-serif; font-size:24px;
+        border-top:2px solid var(--ink); border-bottom:2px solid var(--ink) }
+th { font-weight:700; text-align:left; padding:14px 18px; border-bottom:1px solid var(--rule) }
+td { padding:14px 18px; border-bottom:1px solid var(--rule) }
+tr:last-child td { border-bottom:none }
+
+/* チップ（関連する節へのリンク） */
+.chips { display:flex; flex-wrap:wrap; gap:14px }
+.chip { display:inline-flex; align-items:center; gap:10px; border:1.5px solid var(--ink); border-radius:999px;
+        padding:7px 20px; font-family:'Noto Sans JP', sans-serif; font-size:22px }
+.chip i { flex:none; width:13px; height:13px; border-radius:50%; background:#fff; border:3px solid var(--ink) }
+.row { display:flex; gap:48px }
+.col { display:flex; flex-direction:column; gap:14px; flex:1; min-width:0 }

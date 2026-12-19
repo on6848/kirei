@@ -124,7 +124,7 @@ def chips(*xs):
 def p_cover():
     return ('<p class="pre">図解で読む 研究発表の資料</p>'
             '<h1>路線図のように、<b>話の道筋</b>を1枚で示す</h1>'
-            '<p class="sub">所属　／　氏名　／　<span class="n">2026年12月11日</span></p>'
+            '<p class="sub">〇〇大学 大学院 〇〇研究科　〇〇研究室　／　氏名　／　<span class="n">2026年12月11日</span></p>'
             f'<figure style="margin-top:28px;width:100%"><div style="width:100%">{cover_art()}</div></figure>')
 
 def p_toc():
