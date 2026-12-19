@@ -366,15 +366,17 @@ ICON = {"type": "string", "enum": sorted(ICONS), "description": "アイコンの
         "chart＝評価・統計、gear＝処理・仕組み、idea＝発想、eye＝認識・画像、chat＝言語・対話、scale＝倫理・公平性、lock＝安全・秘密、cycle＝反復・フィードバック、"
         "goal＝目的、target＝正解・目標値、hand＝人の操作、people＝利用者・社会"}
 OUT = {"type": "string", "description": "書き出し先（拡張子なし、または .svg）。.svg と .png ができる"}
+STYLE_NOTE = ("この図の様式（路線図風：白地・黒の線・黄の強調・網点の影）は一例である。資料に載せるときは、この図を下書きにして、"
+              "載せるページのデザインに合うイラスト・色味・線の太さ・フォントに描き直す。")
 TOOLS = {
     "figure_flow": (figure_flow, "手順・処理の流れを、影付きの箱と矢印でつないだ図にする（路線図風の様式：白地・黒の線・黄の強調・網点の影）。"
-                    "label は 15 字程度まで、sub は補足。highlight で淡い黄の箱にする。icon で箱の上部にアイコンを置く。actor_say を渡すと先頭に人物と吹き出しを置く。",
+                    "label は 15 字程度まで、sub は補足。highlight で淡い黄の箱にする。icon で箱の上部にアイコンを置く。actor_say を渡すと先頭に人物と吹き出しを置く。" + STYLE_NOTE,
                     S({"steps": {"type": "array", "items": S({"label": STR, "sub": STR, "highlight": {"type": "boolean"}, "icon": ICON}, ["label"])},
                        "out": OUT, "direction": {"type": "string", "enum": ["row", "column"]}, "actor_say": STR}, ["steps", "out"])),
-    "figure_metro": (figure_metro, "工程・時系列を路線図にする（駅＝段階、transfer＝乗換駅の大きい丸、note＝駅の下の注記）。color は章の番号 1〜6 で、路線色を決める。",
+    "figure_metro": (figure_metro, "工程・時系列を路線図にする（駅＝段階、transfer＝乗換駅の大きい丸、note＝駅の下の注記）。color は章の番号 1〜6 で、路線色を決める。" + STYLE_NOTE,
                      S({"stations": {"type": "array", "items": S({"name": STR, "note": STR, "transfer": {"type": "boolean"}, "icon": ICON}, ["name"])},
                         "out": OUT, "color": {"type": "integer"}}, ["stations", "out"])),
-    "figure_compare": (figure_compare, "2〜4 列の比較の図（列ごとに題と箇条書き、各列 6 項目まで）。highlight の列は題の地を黄にする。",
+    "figure_compare": (figure_compare, "2〜4 列の比較の図（列ごとに題と箇条書き、各列 6 項目まで）。highlight の列は題の地を黄にする。" + STYLE_NOTE,
                        S({"columns": {"type": "array", "items": S({"title": STR, "items": {"type": "array", "items": STR}, "highlight": {"type": "boolean"}, "icon": ICON}, ["title", "items"])},
                           "out": OUT}, ["columns", "out"])),
     "icon_svg": (icon_svg, "アイコンを単独の SVG ファイルに書き出す（PNG は作らない）。icons は icon_search で探した名前の配列、全部なら [\"all\"]。"
@@ -383,7 +385,7 @@ TOOLS = {
     "icon_search": (icon_search, f"図に使うアイコン（{len(ICONS)} 種類、{len(set(CATEGORY_OF.values())) + 1} カテゴリ）を日本語の名前で探す（例：「推論」「サーバー バックアップ」）。返った icon の名前を各図の icon 欄に渡す。",
                     S({"query": STR, "limit": {"type": "integer"}}, ["query"])),
     "figure_concept": (figure_concept, "概念の関係をアイコンで見せる図。中心の概念（淡い黄の大きな丸）の周りに 3〜8 個の関連する概念（アイコン付きの丸）を並べ、線でつなぐ。"
-                       "relation で線の中ほどに関係の語（10 字程度まで）、sub で概念の下に補足、highlight で丸を淡い黄にする。用語の定義や、ある手法を構成する要素の説明に使う。",
+                       "relation で線の中ほどに関係の語（10 字程度まで）、sub で概念の下に補足、highlight で丸を淡い黄にする。用語の定義や、ある手法を構成する要素の説明に使う。" + STYLE_NOTE,
                        S({"center": S({"label": STR, "icon": ICON}, ["label", "icon"]),
                           "nodes": {"type": "array", "items": S({"label": STR, "icon": ICON, "sub": STR, "relation": STR, "highlight": {"type": "boolean"}}, ["label", "icon"])},
                           "out": OUT}, ["center", "nodes", "out"])),
