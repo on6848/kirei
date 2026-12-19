@@ -95,8 +95,8 @@ def f_line():
               f'<text x="{L-14}" y="{py(v)+9}" text-anchor="end" font-size="24" fill="var(--ink)">{v}</text>')
     for v in xs:
         g += f'<text x="{px(v)}" y="{py(50)+40}" text-anchor="middle" font-size="24" fill="var(--ink)">{v}</text>'
-    g += (f'<text x="{L-16}" y="{T-26}" text-anchor="end" font-size="24" fill="var(--ink)">到着率 [%]</text>'
-          f'<text x="{W-R}" y="{py(50)+78}" text-anchor="end" font-size="24" fill="var(--ink)">経過時間 [s]</text>')
+    g += (f'<text x="{L-16}" y="{T-26}" text-anchor="end" font-size="24" fill="var(--ink)">合格率 [%]</text>'
+          f'<text x="{W-R}" y="{py(50)+78}" text-anchor="end" font-size="24" fill="var(--ink)">プロンプトの改訂回数 [回]</text>')
     mk = {'circle': lambda x, y, c: f'<circle cx="{x}" cy="{y}" r="9" fill="{c}"/>',
           'square': lambda x, y, c: f'<rect x="{x-8}" y="{y-8}" width="16" height="16" fill="{c}"/>',
           'tri': lambda x, y, c: f'<path d="M{x} {y-9}l9 16h-18z" fill="{c}"/>'}
@@ -104,8 +104,8 @@ def f_line():
         pts = ' '.join(f'{px(x)},{py(y)}' for x, y in zip(xs, ys))
         g += f'<polyline points="{pts}" fill="none" stroke="{c}" stroke-width="4"/>'
         g += ''.join(mk[k](px(x), py(y), c) for x, y in zip(xs, ys))
-    lg = sw('var(--s1, var(--main))', '条件A', 'circle') + sw('var(--s2, var(--acc))', '条件B', 'square') + sw('var(--s3)', '条件C', 'tri')
-    return fig(1, '経過時間に対する到着率の変化（条件ごとに色と記号を変える）。', svg(W, Hh, g), lg, '出典：測定データ [1]。')
+    lg = sw('var(--s1, var(--main))', 'モデルA', 'circle') + sw('var(--s2, var(--acc))', 'モデルB', 'square') + sw('var(--s3)', 'モデルC', 'tri')
+    return fig(1, 'プロンプトの改訂回数に対するあらすじの合格率の変化（モデルごとに色と記号を変える）。', svg(W, Hh, g), lg, '出典：シネメモの評価データ [1]。')
 
 def f_threshold():
     """しきい値の色分け：危険＝赤・注意＝黄・安全＝青緑を背景帯と点の両方に使い、文字ラベルも付ける"""
@@ -113,7 +113,7 @@ def f_threshold():
     vals = [1.2, 1.8, 2.4, 3.1, 2.8, 3.9, 4.6, 5.2, 4.1, 3.3, 2.1, 1.5]
     px = lambda i: L + (W - L - R) * i / 11
     py = lambda v: Hh - Bm - (Hh - Bm - T) * v / 6
-    bands = [(4, 6, 'var(--danger)', '危険（4 mm 超）'), (2, 4, 'var(--caution)', '注意（2〜4 mm）'), (0, 2, 'var(--safe)', '安全（2 mm 未満）')]
+    bands = [(4, 6, 'var(--danger)', '危険（4 万字超）'), (2, 4, 'var(--caution)', '注意（2〜4 万字）'), (0, 2, 'var(--safe)', '安全（2 万字未満）')]
     g = ''
     for lo, hi, c, name in bands:
         g += (f'<rect x="{L}" y="{py(hi)}" width="{W-L-R}" height="{py(lo)-py(hi)}" fill="{c}" opacity="0.14"/>'
@@ -123,13 +123,13 @@ def f_threshold():
         g += f'<text x="{L-14}" y="{py(v)+9}" text-anchor="end" font-size="24" fill="var(--ink)">{v}</text>'
     for i in range(0, 12, 2):
         g += f'<text x="{px(i)}" y="{py(0)+40}" text-anchor="middle" font-size="24" fill="var(--ink)">{i+1}</text>'
-    g += (f'<text x="{L-16}" y="{T-26}" text-anchor="end" font-size="24" fill="var(--ink)">沈下量 [mm]</text>'
-          f'<text x="{W-R}" y="{py(0)+78}" text-anchor="end" font-size="24" fill="var(--ink)">測点</text>')
+    g += (f'<text x="{L-16}" y="{T-26}" text-anchor="end" font-size="24" fill="var(--ink)">入力の文字数 [万字]</text>'
+          f'<text x="{W-R}" y="{py(0)+78}" text-anchor="end" font-size="24" fill="var(--ink)">バッチの番号</text>')
     col = lambda v: 'var(--danger)' if v > 4 else ('var(--caution)' if v >= 2 else 'var(--safe)')
     g += '<polyline points="' + ' '.join(f'{px(i)},{py(v)}' for i, v in enumerate(vals)) + '" fill="none" stroke="var(--gray)" stroke-width="3"/>'
     g += ''.join(f'<circle cx="{px(i)}" cy="{py(v)}" r="10" fill="{col(v)}"/>' for i, v in enumerate(vals))
     lg = sw('var(--danger)', '危険', 'circle') + sw('var(--caution)', '注意', 'circle') + sw('var(--safe)', '安全', 'circle')
-    return fig(2, '測点ごとの沈下量としきい値の関係（帯と点の色でしきい値の区分を示す）。', svg(W, Hh, g), lg, '出典：しきい値は保守基準 [2]、測定値は現場データ [1]。')
+    return fig(2, 'バッチごとの入力の文字数と、読み落としの起きやすさの区分（帯と点の色で区分を示す）。', svg(W, Hh, g), lg, '出典：区分は長い入力の読み落としの文献 [2]、文字数はシネメモの処理記録 [1]。')
 
 def f_schem():
     """模式図：ノード（アイコン＋名前）を矢印でつなぎ、処理の流れと分岐を示す"""
@@ -146,15 +146,15 @@ def f_schem():
         if label:
             s += f'<text x="{(x1+x2)/2}" y="{(y1+y2)/2-14}" text-anchor="middle" font-size="24" fill="var(--gray)">{label}</text>'
         return s
-    g = (node(20, 180, 340, 200, '入力データ', I_DB)
-         + arr(360, 280, 500, 280, '読み込み')
-         + node(500, 180, 340, 200, '前処理', I_GEAR, main=True)
+    g = (node(20, 180, 340, 200, '作品ページ', I_DB)
+         + arr(360, 280, 500, 280, '取得')
+         + node(500, 180, 340, 200, '本文の抽出', I_GEAR, main=True)
          + arr(840, 280, 940, 150) + arr(840, 280, 940, 410)
-         + node(940, 50, 340, 200, '手法A', I_CHART)
-         + node(940, 310, 340, 200, '手法B', I_SEARCH)
+         + node(940, 50, 340, 200, 'あらすじ生成', I_CHART)
+         + node(940, 310, 340, 200, 'タグ抽出', I_SEARCH)
          + arr(1280, 150, 1390, 255) + arr(1280, 410, 1390, 305)
          + node(1390, 180, 340, 200, '評価', I_DOC, main=True))
-    return fig(3, '処理の流れ（前処理の後に2つの手法へ分岐し、同じ指標で評価する）。', svg(W, Hh, g))
+    return fig(3, 'シネメモの処理の流れ（本文を抽出した後、あらすじ生成とタグ抽出に分岐し、同じ基準で評価する）。', svg(W, Hh, g))
 
 def f_gantt():
     """ガントチャート：月を横軸、作業の種類をレーンにし、完了・進行中・予定とマイルストーンを1つの図にまとめる"""
@@ -197,8 +197,8 @@ def f_bar():
         g += (f'<text x="{L-24}" y="{y+40}" text-anchor="end" font-size="28" fill="var(--ink)">{name}</text>'
               f'<rect x="{L}" y="{y}" width="{bw*v/100}" height="56" fill="{c}" stroke="var(--bar-stroke, none)" stroke-width="2.5"/>'
               f'<text x="{L+bw*v/100+16}" y="{y+40}" font-size="28" font-weight="700" fill="{t}">{v} %</text>')
-    g += f'<text x="{W-R}" y="{T+256}" text-anchor="end" font-size="24" fill="var(--ink)">到着率 [%]</text>'
-    return fig(5, '手法ごとの到着率（同じ軸に並べて差を示す）。', svg(W, Hh, g), '', '出典：測定データ [1]。')
+    g += f'<text x="{W-R}" y="{T+256}" text-anchor="end" font-size="24" fill="var(--ink)">タグの一致率 [%]</text>'
+    return fig(5, '手法ごとのタグの一致率（同じ軸に並べて差を示す）。', svg(W, Hh, g), '', '出典：シネメモの評価データ [1]。')
 
 
 # ---------- ページの型 ----------
@@ -247,8 +247,8 @@ def p_fig1():
     return ('<p class="key">図は1ページに1つだけ置き、そのページに入る<b>最大の大きさ</b>にする。</p>' + f_line())
 
 def p_compare():
-    cols = [('手法A：既存の方法', I_CHART, ['入力：測定データをそのまま使う。', '処理：1つの指標で順位を付ける。', '結果：到着率は79 %で飽和する。']),
-            ('手法B：提案する方法', I_SEARCH, ['入力：前処理で欠測を補う。', '処理：2つの指標を併用する。', '結果：到着率は94 %まで上がる。'])]
+    cols = [('手法A：既存の方法', I_CHART, ['入力：作品ページの全文をそのまま渡す。', '処理：1回の呼び出しであらすじとタグを作る。', '結果：タグの一致率は79 %で頭打ちになる。']),
+            ('手法B：提案する方法', I_SEARCH, ['入力：本文だけを抽出して渡す。', '処理：あらすじとタグを別の呼び出しで作る。', '結果：タグの一致率は94 %まで上がる。'])]
     return ('<p class="key">左右に並べるときは、<b>同じ順番の項目</b>を同じ高さに置いて比べられるようにする。</p>'
             '<div class="row" style="flex:1;align-items:stretch">'
             + ''.join(f'<div class="col" style="gap:18px"><div style="display:flex;align-items:center;gap:14px">{ico(i, 48)}<h3>{t}</h3></div>'
@@ -256,19 +256,19 @@ def p_compare():
             + '</div>' + f_bar())
 
 def p_table():
-    head = ['条件', '試行数', '到着率 [%]', '遅延 [ms]']
+    head = ['条件', '作品数', 'タグの一致率 [%]', '処理時間 [s]']
     rows = [('条件A', '120', '94.2', '31'), ('条件B', '120', '79.1', '48'), ('条件C', '120', '90.4', '35')]
     tb = ('<table class="t"><tr>' + ''.join(f'<th class="l">{h}</th>' if i == 0 else f'<th>{h}</th>' for i, h in enumerate(head)) + '</tr>'
           + ''.join('<tr><td class="l">' + r[0] + '</td>' + ''.join(f'<td{" class=hl" if (r[0] == "条件A" and j == 1) else ""}>{v}</td>'
                                                                     for j, v in enumerate(r[1:])) + '</tr>' for r in rows)
           + '</table>')
     return ('<p class="key">表は<b>比べる列を1つ</b>に絞り、その列だけ差し色で示す。</p>'
-            f'<div><p class="tcap">表1　条件ごとの到着率と遅延（試行数120回、2026年11月の測定 [1]）</p>{tb}</div>'
-            '<p class="note">条件Aの到着率94.2 %は条件Bより15.1ポイント高く、遅延も17 ms短い。</p>')
+            f'<div><p class="tcap">表1　条件ごとのタグの一致率と処理時間（評価した作品120本、2026年11月の評価 [1]）</p>{tb}</div>'
+            '<p class="note">条件Aの一致率94.2 %は条件Bより15.1ポイント高く、処理時間も17 s短い。</p>')
 
 def p_flow():
-    steps = [('1　データ取得', '測定ログを1秒ごとに保存する。', I_DB), ('2　前処理', '欠測を線形補間で埋める。', I_GEAR),
-             ('3　指標の計算', '到着率と遅延を条件ごとに集計する。', I_CHART), ('4　評価', '条件間の差を検定で確かめる。', I_DOC)]
+    steps = [('1　データ取得', '作品ページを1日1回取得する。', I_DB), ('2　前処理', '広告と目次を本文から除く。', I_GEAR),
+             ('3　指標の計算', 'タグの一致率と処理時間を条件ごとに集計する。', I_CHART), ('4　評価', '条件間の差を検定で確かめる。', I_DOC)]
     body = ARROW.join(f'<div class="step"><div style="display:flex;align-items:center;gap:12px">{ico(i, 40)}'
                       f'<p class="sh">{t}</p></div><p class="sb">{d}</p></div>' for t, d, i in steps)
     return ('<p class="key">順番のある処理は、矢印でつないだ<b>図</b>にする。文章の羅列にしない。</p>'
