@@ -5,7 +5,6 @@ AI エージェントに日本語の技術文書と図を一定の規則で作�
 **公開ページとリンク**
 
 <!-- readme-links:start -->
-- スライド：[slides](https://github.com/on6848/kirei/blob/main/templates/slides/index.html)
 <!-- readme-links:end -->
 
 ![kirei 適用前後の文章の比較](docs/comparison.png)
