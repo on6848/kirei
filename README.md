@@ -15,6 +15,30 @@ AI エージェントに日本語の技術文書と図を一定の規則で作�
 
 ## 使った技術
 
+```mermaid
+flowchart TB
+  subgraph repo["このリポジトリ"]
+    skill["規則の正本<br>SKILL.md"]
+    build["build.py<br>Python 3"]
+    mcp["MCP サーバー metro-figure<br>Python 3"]
+    html["テンプレート・比較図<br>HTML・CSS・JavaScript"]
+  end
+  subgraph agent["AI エージェント"]
+    codex["Codex CLI"]
+    cc["Claude Code<br>プラグインで導入"]
+  end
+  subgraph out["出力"]
+    full["全文版の Markdown"]
+    svg["図とアイコン<br>SVG"]
+    png["PNG"]
+  end
+  skill --> agent
+  skill --> build --> full
+  cc <-- "stdio" --> mcp
+  mcp --> svg
+  svg & html -- "Chromium で描画" --> png
+```
+
 | 技術 | 用途 |
 | --- | --- |
 | Markdown（SKILL.md 形式） | 規則の正本。Claude Code・Codex CLI がスキルとして読み込む |
