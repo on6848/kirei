@@ -1,10 +1,29 @@
 # kirei
 
-kirei は、AI エージェントに日本語の技術文書・研究資料を書かせるための規則集（スキル3つ）と、図とアイコンを SVG で書き出す MCP サーバー metro-figure をまとめた Claude Code のプラグインである。
+AI エージェントに日本語の技術文書と図を一定の規則で作らせる、Claude Code のプラグインである。
 
 ![kirei 適用前後の文章の比較](docs/comparison.png)
 
-上の図は、架空の映画レビューサイト「シネメモ」の処理の説明を、適用前（素の AI の出力）と適用後（kirei の規則に従った出力）で比べたものである。適用後は、主語の明示、正式な用語への統一、課題 → 原因の順序、比喩の排除が変わる。
+上の図は、架空の映画レビューサイト「シネメモ」の処理の説明を、適用前（素の AI の出力）と適用後（kirei の規則に従った出力）で比べたものである。
+
+## 概要
+
+- **課題**：AI エージェントが書く日本語の技術文書には、比喩、主語の省略、話し言葉の混在、母数のない数値が現れやすい。毎回の指示で直すと、指示の書き方によって出力の品質がばらつく。
+- **作ったもの**：文章・図・スケジュールの規則を SKILL.md 形式のスキル3つにまとめ、AI が書く前に読み込む形にした。図とアイコンを SVG で書き出す MCP サーバー metro-figure と、HTML のスライドのテンプレートも同梱している。
+- **工夫した点**：規則の正本を `skills/*/SKILL.md` の1か所に置き、Cursor・Copilot・GPTs などに渡す全文版を `scripts/build.py` で生成する（`--check` で正本との一致を検査）。各規則には、悪い例・良い例と、公用文の規範や日本語学の文献などの根拠を付けている。公開前には `scripts/sync_templates.py` が、公開してはいけない語の一覧と照合し、見つかれば止める。
+- **規模・成果**：規則は writing-ja 50 項目、visual-ja 43 項目、master-schedule 7 項目である。metro-figure は図の道具5種、アイコン 638 種（717 名、69 分類）を持つ。スライドのテンプレートはページの型14種・配色13種である。
+
+## 使った技術
+
+| 技術 | 用途 |
+| --- | --- |
+| Markdown（SKILL.md 形式） | 規則の正本。Claude Code・Codex CLI がスキルとして読み込む |
+| Claude Code のプラグイン（`.claude-plugin/`） | `/plugin install` によるスキルと MCP サーバーの一括導入 |
+| Python 3（標準ライブラリのみ） | 全文版の生成（`build.py`）、テンプレートの同期と禁止語の検査（`sync_templates.py`）、MCP サーバー metro-figure |
+| MCP（Model Context Protocol、stdio） | metro-figure の図とアイコンを AI エージェントから呼び出す |
+| SVG | 図とアイコンの出力形式 |
+| HTML・CSS・JavaScript | スライドのテンプレート、適用前後の比較図、マスタースケジュールの描画 |
+| Chromium（ヘッドレス） | HTML の比較図・スライドを PNG に描画 |
 
 ## 規則の一覧
 
@@ -86,7 +105,7 @@ Claude Code 以外の MCP クライアントでは、`python3 mcp/metro-figure/m
 | ファイル | 用途 |
 | --- | --- |
 | `skills/writing-ja/SKILL.md`、`skills/visual-ja/SKILL.md`、`skills/master-schedule/SKILL.md` | 規則の正本。SKILL.md 形式に対応した AI エージェントがそのまま読み込む |
-| `dist/kirei-full.md` | 3つの規則を1ファイルにまとめた全文版（約4万2千文字）。`python3 scripts/build.py` で正本から生成する |
+| `dist/kirei-full.md` | 3つの規則を1ファイルにまとめた全文版（約4万6千文字）。`python3 scripts/build.py` で正本から生成する |
 | `skills/visual-ja/methods.md` | 基本的な可視化手法の一覧（タスク別の第一候補・チャネル・注意点）。visual-ja の規則4から参照する |
 | `skills/master-schedule/template.html` | マスタースケジュールの描画テンプレート。複製して PLAN のみを書き換える |
 | `prompts/kirei-short.md` | 要点のみの短縮版（約2,100文字）。文字数の上限が小さい入力欄に使う |
