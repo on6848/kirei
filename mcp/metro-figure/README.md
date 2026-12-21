@@ -12,7 +12,7 @@
 | `build.py` | ページと図を生成する。発表資料ではこれをコピーして `PAGES` を書き換える |
 | `deck.css` | 色・フォント・部品の指定 |
 | `check.py` | 各ページを 1920×1080 の PNG にして `.check/` に保存する |
-| `metro_mcp.py` | この様式の図（手順の流れ・路線図・比較）を作る MCP サーバー `metro-figure`。中身だけを渡すと SVG と PNG を書き出す。`figure_concept`（中心の概念と関連する概念をアイコンで結ぶ図）もある。`python3 metro_mcp.py --selftest` で検査する |
+| `metro_mcp.py` | この様式の図（手順の流れ・路線図・比較）を作る MCP サーバー `metro-figure`。中身だけを渡すと SVG と PNG を書き出す。`figure_concept`（中心の概念と関連する概念をアイコンで結ぶ図）と、`figure_scene`（アイコン・枠・矢印・吹き出し・正誤の印を座標で自由に置き、仕組みそのものを絵で見せる図）もある。`python3 metro_mcp.py --selftest` で検査する |
 | `icons/svg/` | 全アイコンの単独の SVG ファイル（`<名前>.svg`、100px、白地、別名は元の名前の 1 枚）。MCP の `icon_svg` で書き出す。アイコンの正本は Python 側の形の定義で、このフォルダは生成物 |
 | `metro_icons.py` | 自作のアイコン 638 形・717 名（線画・黒の線・白と黄の塗り・網点の影）。元の 31 種類に、`icons/cat_01.py`〜`cat_69.py` を加えた（理系・IT、データサイエンス、インターネットのモチーフ案 各 200 個と研究用 86 個（rs_）。うち 79 名は既存の形の別名）。一覧は `samples/icons.png`、描き方は `icons/README.md` |
 | `vendor/fonts.css`・`vendor/fonts/` | Noto Serif JP と Inter Tight（Google Fonts、woff2 を同梱） |

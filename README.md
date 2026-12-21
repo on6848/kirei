@@ -48,10 +48,13 @@ metro-figure は、白地・黒の線・黄の強調・網点の影で統一し�
 | `figure_metro` | 路線図の形の工程図。駅に名前と補足を付ける |
 | `figure_compare` | 2〜3 列の比較図 |
 | `figure_concept` | 中心の概念と関連する概念を、アイコン入りの丸と線で結ぶ図 |
+| `figure_scene` | アイコン・枠・矢印・吹き出し・正誤の印（✓／✗）を座標で自由に置くシーン図。何が何を見て、どこで何が起きるか、条件を変えると結果がどう変わるかを絵で見せる |
 | `icon_search` | 日本語名・英語名からアイコンを探す |
 | `icon_svg` | アイコンを単独の SVG ファイルに書き出す。`["all"]` で全アイコン |
 
 ![metro-figure の概念図の例](docs/metro-concept.png)
+
+![metro-figure のシーン図の例：同じ値を表で渡す場合と折れ線グラフで渡す場合の比較](docs/metro-scene.png)
 
 アイコンは、理系・IT、データサイエンス、インターネット、可視化研究（Storyline 図・VLM による図の評価など）の 69 分類である。全アイコンの一覧は `mcp/metro-figure/samples/icons.png`、単独の SVG ファイルは `mcp/metro-figure/icons/svg/`、描き方の約束は `mcp/metro-figure/icons/README.md` にある。
 

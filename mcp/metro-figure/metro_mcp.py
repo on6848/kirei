@@ -277,6 +277,111 @@ def figure_concept(center, nodes, out):
     return save(B.svg(int(W), int(Ht), body), out, cut)
 
 
+# ---------- シーン図（アイコンを自由に配置する） ----------
+
+SW = 'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"'
+SCENE_TYPES = ("box", "arrow", "bubble", "icon", "mark", "text")  # この順に描く（枠 → 線 → 上に乗る物）
+
+
+def _lines(v):
+    return [str(x) for x in v] if isinstance(v, list) else [str(v)]
+
+
+def _scene_icon(it):
+    x, y, s = it["x"], it["y"], it.get("size", 100)
+    circ = it.get("circle", True)
+    out = ""
+    if circ:
+        c = f'<circle cx="{x}" cy="{y}" r="{s * 0.62:.1f}"/>'
+        out += B.shadow(c) + c.replace("/>", f' fill="{YLL if it.get("highlight") else "#fff"}" stroke="{INK}" {SW}/>')
+    out += icon(it["icon"], x, y, s * (0.62 if circ else 1))
+    ty = y + s * (0.62 if circ else 0.5) + 34
+    if it.get("label"):
+        out += text(x, ty, _lines(it["label"]), 26)
+        ty += 34 * len(_lines(it["label"]))
+    if it.get("sub"):
+        out += text(x, ty, _lines(it["sub"]), 20, SUB, 500)
+    return out
+
+
+def _scene_box(it):
+    dash = ' stroke-dasharray="10 8"' if it.get("dashed") else ""
+    r = f'<rect x="{it["x"]}" y="{it["y"]}" width="{it["w"]}" height="{it["h"]}" rx="10"/>'
+    out = ("" if it.get("dashed") else B.shadow(r)) + r.replace("/>", f' fill="{YLL if it.get("highlight") else "#fff"}" stroke="{INK}" {SW}{dash}/>')
+    if it.get("label"):
+        out += text(it["x"] + 20, it["y"] + 38, _lines(it["label"]), 24, anchor="start")
+    return out
+
+
+def _scene_arrow(it):
+    pts = it.get("points") or [it["from"], it["to"]]
+    (x1, y1), (x2, y2) = pts[-2], pts[-1]
+    a = math.atan2(y2 - y1, x2 - x1)
+    ex, ey = x2 - 14 * math.cos(a), y2 - 14 * math.sin(a)
+    dash = ' stroke-dasharray="10 8"' if it.get("dashed") else ""
+    p1 = (x2 - 20 * math.cos(a) + 10 * math.sin(a), y2 - 20 * math.sin(a) - 10 * math.cos(a))
+    p2 = (x2 - 20 * math.cos(a) - 10 * math.sin(a), y2 - 20 * math.sin(a) + 10 * math.cos(a))
+    d = "M" + " L".join(f"{x} {y}" for x, y in pts[:-1]) + f" L{ex:.1f} {ey:.1f}"
+    out = (f'<path d="{d}" fill="none" stroke="{INK}" {SW}{dash}/>'
+           f'<path d="M{x2} {y2} L{p1[0]:.1f} {p1[1]:.1f} L{p2[0]:.1f} {p2[1]:.1f} Z" fill="{INK}"/>')
+    if it.get("label"):  # 最も長い区間の中ほど（線の上側）
+        seg = max(zip(pts, pts[1:]), key=lambda q: math.dist(q[0], q[1]))
+        mx, my = (seg[0][0] + seg[1][0]) / 2, (seg[0][1] + seg[1][1]) / 2
+        lab = _lines(it["label"])
+        w, h = max(tw(l, 20) for l in lab) + 24, 30 * len(lab) + 8
+        out += (f'<rect x="{mx - w / 2:.0f}" y="{my - h - 6:.0f}" width="{w:.0f}" height="{h}" rx="{h / 2 if len(lab) == 1 else 10}" '
+                f'fill="#fff" stroke="{INK}" stroke-width="1.6"/>' + text(mx, my - h + 20, lab, 20, INK, 500))
+    return out
+
+
+def _scene_bubble(it):
+    lab = _lines(it["text"])
+    x, y = it["x"], it["y"]
+    w, h = it.get("w") or max(tw(l, 22) for l in lab) + 40, 34 * len(lab) + 26
+    out = ""
+    if it.get("tail"):
+        tx, ty = it["tail"]
+        cx, cy = x + w / 2, y + h / 2
+        a = math.atan2(ty - cy, tx - cx)
+        b1, b2 = (cx + 18 * math.sin(a), cy - 18 * math.cos(a)), (cx - 18 * math.sin(a), cy + 18 * math.cos(a))
+        out += f'<path d="M{b1[0]:.1f} {b1[1]:.1f} L{tx} {ty} L{b2[0]:.1f} {b2[1]:.1f} Z" fill="#fff" stroke="{INK}" {SW}/>'
+    return out + f'<rect x="{x}" y="{y}" width="{w:.0f}" height="{h}" rx="16" fill="#fff" stroke="{INK}" {SW}/>' + text(x + w / 2, y + 40, lab, 22, INK, 500)
+
+
+def _scene_text(it):
+    return text(it["x"], it["y"], _lines(it["text"]), it.get("size", 24), SUB if it.get("muted") else INK, it.get("weight", 700), it.get("anchor", "middle"))
+
+
+def _scene_mark(it):
+    return icon("check" if it["kind"] == "ok" else "test_fail", it["x"], it["y"], it.get("size", 56))
+
+
+SCENE_DRAW = {"box": _scene_box, "arrow": _scene_arrow, "bubble": _scene_bubble, "icon": _scene_icon, "mark": _scene_mark, "text": _scene_text}
+
+
+def figure_scene(w, h, items, out):
+    """アイコン・枠・矢印・吹き出し・正誤の印・文字を、座標を指定して自由に置く図。仕組みそのもの（何が何を見て、どこで何が起きるか）を絵で見せる。"""
+    if not items:
+        raise ValueError("items が空")
+    for i, it in enumerate(items):
+        t = it.get("type")
+        if t not in SCENE_DRAW:
+            raise ValueError(f"items[{i}] の type は {SCENE_TYPES} のどれか")
+        if t == "icon" and it.get("icon") not in ICONS:
+            raise ValueError(f"items[{i}] のアイコン {it.get('icon')} は無い。icon_search で探す")
+        if t == "mark" and it.get("kind") not in ("ok", "ng"):
+            raise ValueError(f"items[{i}] の kind は ok か ng")
+        if t == "arrow" and not (it.get("points") or (it.get("from") and it.get("to"))):
+            raise ValueError(f"items[{i}] の arrow に from と to（または points）が要る")
+        xs = [it[k] for k in ("x",) if k in it] + [p[0] for p in it.get("points") or [it.get("from") or [0, 0], it.get("to") or [0, 0]]]
+        ys = [it[k] for k in ("y",) if k in it] + [p[1] for p in it.get("points") or [it.get("from") or [0, 0], it.get("to") or [0, 0]]]
+        if min(xs) < 0 or max(xs) > w or min(ys) < 0 or max(ys) > h:
+            raise ValueError(f"items[{i}] が図の外（0〜{w}, 0〜{h}）にある")
+    body = f'<rect width="{w}" height="{h}" fill="#fff"/>' + "".join(
+        SCENE_DRAW[it["type"]](it) for it in sorted(items, key=lambda it: SCENE_TYPES.index(it["type"])))
+    return save(B.svg(int(w), int(h), body), out, False)
+
+
 def icon_search(query, limit=20):
     """アイコンを日本語の名前・英語の名前・カテゴリ名の部分一致で探す。空白で区切った語はどれかに当たれば候補にし、当たった語の数で並べる。"""
     words = [w for w in str(query).replace("、", " ").split() if w]
@@ -382,6 +487,18 @@ TOOLS = {
     "icon_svg": (icon_svg, "アイコンを単独の SVG ファイルに書き出す（PNG は作らない）。icons は icon_search で探した名前の配列、全部なら [\"all\"]。"
                  "out_dir を省くと metro/icons/svg/。size は一辺の px、ground は置く地の色（#fff、#fff6cc、#ffd23f など）。",
                  S({"icons": {"type": "array", "items": STR}, "out_dir": STR, "size": {"type": "integer"}, "ground": STR}, ["icons"])),
+    "figure_scene": (figure_scene, "アイコンを座標で自由に置くシーン図。流れ・比較・概念の型に収まらない「仕組みそのもの」（何が何を見て、どこで何が起きるか、"
+                     "条件を変えると結果がどう変わるか）を絵で見せる。w・h は図の大きさ（px、目安 1200×400〜600）、原点は左上。items の type："
+                     "icon（icon・x・y・size、circle＝丸で囲む［既定 true］、highlight、label・sub は下に出る）、"
+                     "box（x・y・w・h、label は左上、highlight、dashed：グループや条件の枠）、"
+                     "arrow（from・to か points［折れ線］、label は最も長い区間の上、dashed）、"
+                     "bubble（x・y・w、text［行の配列］、tail［吹き出しの先の点］）、"
+                     "mark（kind＝ok［✓］か ng［✗］、x・y・size：正誤や成否）、"
+                     "text（x・y［1 行目のベースライン］、text、size、weight、anchor、muted）。"
+                     "条件を比べるときは同じ配置の枠を 2 つ並べ、違う部分だけを変える。出力の PNG を必ず見て、文字の重なりを直す。" + STYLE_NOTE,
+                     S({"w": {"type": "integer"}, "h": {"type": "integer"},
+                        "items": {"type": "array", "items": {"type": "object", "properties": {"type": {"type": "string", "enum": list(SCENE_TYPES)}}, "required": ["type"]}},
+                        "out": OUT}, ["w", "h", "items", "out"])),
     "icon_search": (icon_search, f"図に使うアイコン（{len(ICONS)} 種類、{len(set(CATEGORY_OF.values())) + 1} カテゴリ）を日本語の名前で探す（例：「推論」「サーバー バックアップ」）。返った icon の名前を各図の icon 欄に渡す。",
                     S({"query": STR, "limit": {"type": "integer"}}, ["query"])),
     "figure_concept": (figure_concept, "概念の関係をアイコンで見せる図。中心の概念（淡い黄の大きな丸）の周りに 3〜8 個の関連する概念（アイコン付きの丸）を並べ、線でつなぐ。"
@@ -410,6 +527,14 @@ def selftest():
                               "out": str(d / "metro"), "color": 2}),
             ("figure_compare", {"columns": [{"title": "教師あり学習", "items": ["正解ラベルが要る", "分類と回帰"], "highlight": True, "icon": "target"},
                                             {"title": "教師なし学習", "items": ["ラベルが要らない", "クラスタリングと次元削減" * 6]}], "out": str(d / "cmp")}),
+            ("figure_scene", {"w": 1000, "h": 420, "out": str(d / "scene"), "items": [
+                {"type": "box", "x": 20, "y": 20, "w": 460, "h": 380, "label": "A　解答だけ"},
+                {"type": "icon", "icon": "image", "x": 120, "y": 160, "size": 90, "label": "画像", "sub": "立方体は 3 個"},
+                {"type": "icon", "icon": "robot", "x": 360, "y": 160, "size": 90, "highlight": True, "label": "判定役"},
+                {"type": "arrow", "points": [[180, 160], [290, 160]], "label": "見比べる"},
+                {"type": "bubble", "x": 560, "y": 80, "text": ["推論「立方体が 4 個」", "解答「4 個」"], "tail": [700, 300]},
+                {"type": "mark", "kind": "ok", "x": 360, "y": 330, "size": 50},
+                {"type": "text", "x": 750, "y": 380, "text": "誤答を受け入れる", "muted": True}]}),
             ("figure_concept", {"center": {"label": "深層学習", "icon": "network"},
                                 "nodes": [{"label": "大量のデータ", "icon": "database", "relation": "学習に使う"}, {"label": "GPU", "icon": "computer", "sub": "並列計算で高速化"},
                                           {"label": "画像認識", "icon": "eye", "relation": "応用", "highlight": True}, {"label": "自然言語処理", "icon": "chat", "relation": "応用"},
@@ -425,6 +550,8 @@ def selftest():
         import xml.dom.minidom
         r = json.loads(call("icon_svg", {"icons": ["search", "check"], "out_dir": str(Path(d) / "svg"), "ground": "#ffd23f"})["content"][0]["text"])
         assert r["count"] == 2 and all(xml.dom.minidom.parse(f) for f in r["files"]) and "#ffd23f" in Path(r["files"][0]).read_text(), r
+        assert call("figure_scene", {"w": 100, "h": 100, "items": [{"type": "icon", "icon": "eye", "x": 500, "y": 50}], "out": str(d / "x")}).get("isError")  # 図の外
+        assert call("figure_scene", {"w": 100, "h": 100, "items": [{"type": "mark", "kind": "maybe", "x": 5, "y": 5}], "out": str(d / "x")}).get("isError")
         assert call("figure_concept", {"center": {"label": "a", "icon": "unicorn"}, "nodes": [{"label": "b", "icon": "eye"}] * 3, "out": str(d / "x")}).get("isError")
         print("metro_mcp selftest ok", d if "--keep" in sys.argv else "")
     finally:

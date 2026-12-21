@@ -1,7 +1,7 @@
 {
   "name": "kirei",
   "description": "日本語の技術文書・研究資料を書くための文章の規則（writing-ja）、図と可視化の規則（visual-ja）、マスタースケジュールの作り方（master-schedule）、スライドのテンプレート、路線図風の図とアイコン 638 種を SVG で書き出す MCP サーバー（metro-figure）",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "author": {
     "name": "on6848"
   },
