@@ -39,6 +39,26 @@ def scrub(s):
     return s
 
 
+UNSAFE = re.compile(r"[^A-Za-z0-9._-]")  # Windows のファイル名に使えない「?」と、URL でクエリになる「?」「&」を含む
+CSS_URL = re.compile(r"url\((fonts/[^)]+)\)")
+
+
+def safe_font_names(css):
+    """Google Fonts から保存したフォントは「font?kit=…&v=v34」の名前になる。この名前は Windows で取得できず、
+    ブラウザも「?」以降をクエリとして読むため、英数字と ._- のみの名前に変え、fonts.css の参照も書き換える。"""
+    text = css.read_text(encoding="utf-8")
+    for ref in set(CSS_URL.findall(text)):
+        new = "fonts/" + UNSAFE.sub("_", ref[len("fonts/"):])
+        if new != ref:
+            if (css.parent / ref).exists():
+                (css.parent / ref).rename(css.parent / new)
+            text = text.replace(f"url({ref})", f"url({new})")
+    css.write_text(text, encoding="utf-8")
+    bad = [r for r in set(CSS_URL.findall(text)) if UNSAFE.search(r[len("fonts/"):]) or not (css.parent / r).is_file()]
+    if bad:
+        sys.exit(f"{css} の参照先が無いか、使えない文字を含む：\n" + "\n".join(sorted(bad)[:5]))
+
+
 def main():
     words = [w.strip() for w in BANNED_FILE.read_text(encoding="utf-8").splitlines() if w.strip()] if BANNED_FILE.exists() else []
     if not words:
@@ -53,6 +73,7 @@ def main():
             shutil.copytree(src / d, dst / d, ignore=SKIP, symlinks=False)  # リンクは中身を写す
     for a, b in EXTRA:
         shutil.copy(a, b)
+        safe_font_names(b)
     for _, dst, _, _ in TARGETS:  # 見本の index.html を、置き換えた後の build.py で生成し直す
         subprocess.run([sys.executable, "build.py"], cwd=dst, check=True, stdout=subprocess.DEVNULL)
         shutil.rmtree(dst / "__pycache__", ignore_errors=True)
