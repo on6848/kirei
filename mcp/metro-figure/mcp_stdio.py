@@ -26,8 +26,8 @@ def handle(req, tools, name):
         try:
             out = tools[p["name"]][0](**(p.get("arguments") or {}))
             r = {"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}]}
-        except (ValueError, TypeError, OSError) as e:  # 入力の誤りは道具の失敗として返す（接続は切らない）
-            r = {"content": [{"type": "text", "text": f"失敗：{e}"}], "isError": True}
+        except Exception as e:  # 入力の誤りも描画の失敗（Chromium の異常終了・時間切れ）も道具の失敗として返す（接続は切らない）
+            r = {"content": [{"type": "text", "text": f"失敗：{type(e).__name__}: {e}"}], "isError": True}
     else:
         return {"jsonrpc": "2.0", "id": i, "error": {"code": -32601, "message": f"{m} は無い"}}
     return {"jsonrpc": "2.0", "id": i, "result": r}

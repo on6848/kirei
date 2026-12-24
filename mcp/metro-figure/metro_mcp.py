@@ -552,6 +552,7 @@ def selftest():
         assert r["count"] == 2 and all(xml.dom.minidom.parse(f) for f in r["files"]) and "#ffd23f" in Path(r["files"][0]).read_text(), r
         assert call("figure_scene", {"w": 100, "h": 100, "items": [{"type": "icon", "icon": "eye", "x": 500, "y": 50}], "out": str(d / "x")}).get("isError")  # 図の外
         assert call("figure_scene", {"w": 100, "h": 100, "items": [{"type": "mark", "kind": "maybe", "x": 5, "y": 5}], "out": str(d / "x")}).get("isError")
+        assert call("figure_scene", {"w": 100, "h": 100, "items": [{"type": "box", "x": 5, "y": 5}], "out": str(d / "x")}).get("isError")  # w と h が無い（KeyError でも接続を切らない）
         assert call("figure_concept", {"center": {"label": "a", "icon": "unicorn"}, "nodes": [{"label": "b", "icon": "eye"}] * 3, "out": str(d / "x")}).get("isError")
         print("metro_mcp selftest ok", d if "--keep" in sys.argv else "")
     finally:
