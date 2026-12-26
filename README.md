@@ -129,7 +129,7 @@ Claude Code 以外の MCP クライアントでは、`python3 mcp/metro-figure/m
 | ファイル | 用途 |
 | --- | --- |
 | `skills/writing-ja/SKILL.md`、`skills/visual-ja/SKILL.md`、`skills/master-schedule/SKILL.md` | 規則の正本。SKILL.md 形式に対応した AI エージェントがそのまま読み込む |
-| `dist/kirei-full.md` | 3つの規則を1ファイルにまとめた全文版（約4万6千文字）。`python3 scripts/build.py` で正本から生成する |
+| `dist/kirei-full.md` | 3つの規則を1ファイルにまとめた全文版（約4万8千文字）。`python3 scripts/build.py` で正本から生成する |
 | `skills/visual-ja/methods.md` | 基本的な可視化手法の一覧（タスク別の第一候補・チャネル・注意点）。visual-ja の規則4から参照する |
 | `skills/master-schedule/template.html` | マスタースケジュールの描画テンプレート。複製して PLAN のみを書き換える |
 | `prompts/kirei-short.md` | 要点のみの短縮版（約2,100文字）。文字数の上限が小さい入力欄に使う |
